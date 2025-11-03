@@ -1,0 +1,100 @@
+{% extends 'altify_core/base.html' %}
+{% load static %}
+
+{% block title %}Inscription - Altify App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg">
+            <div class="card-header text-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Créer un compte
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user me-2"></i>Nom d'utilisateur
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               required autofocus>
+                        <div class="form-text">
+                            Lettres, chiffres et @/./+/-/_ uniquement.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>Adresse email
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Mot de passe
+                        </label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               required>
+                        <div class="form-text">
+                            Minimum 8 caractères avec lettres et chiffres.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password_confirm" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Confirmer le mot de passe
+                        </label>
+                        <input type="password" class="form-control" id="password_confirm" 
+                               name="password_confirm" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100 mb-3">
+                        <i class="fas fa-user-plus me-2"></i>Créer mon compte
+                    </button>
+                    
+                    <div class="text-center">
+                        <p class="mb-0">
+                            Déjà un compte ? 
+                            <a href="{% url 'altify_core:login' %}" class="text-decoration-none">
+                                Se connecter
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'altify_core:home' %}" class="text-decoration-none">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const password = document.getElementById('password');
+    const passwordConfirm = document.getElementById('password_confirm');
+    
+    function validatePasswords() {
+        if (password.value !== passwordConfirm.value) {
+            passwordConfirm.setCustomValidity('Les mots de passe ne correspondent pas');
+        } else {
+            passwordConfirm.setCustomValidity('');
+        }
+    }
+    
+    password.addEventListener('input', validatePasswords);
+    passwordConfirm.addEventListener('input', validatePasswords);
+});
+</script>
+{% endblock %}

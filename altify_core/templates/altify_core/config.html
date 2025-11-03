@@ -1,0 +1,289 @@
+{% extends 'altify_core/base.html' %}
+
+{% block title %}Configuration - Altify App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4">
+            <i class="fas fa-cogs me-2"></i>Configuration
+        </h2>
+        
+        <div class="alert alert-info">
+            <h5 class="alert-heading">
+                <i class="fas fa-info-circle me-2"></i>Clés API configurées
+            </h5>
+            <p class="mb-0">
+                Les clés API Gemini et HuggingFace sont déjà configurées par défaut. 
+                Vous pouvez les modifier ici si nécessaire.
+            </p>
+        </div>
+        
+        <!-- Configuration des clés API -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-key me-2"></i>Clés API
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="api-config-form">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="gemini_key" class="form-label">
+                            <strong>Clé API Gemini</strong>
+                            <span class="badge bg-success ms-2">Configurée</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fab fa-google"></i>
+                            </span>
+                            <input type="password" class="form-control" id="gemini_key" 
+                                   value="{{ current_gemini_key }}"
+                                   placeholder="AIzaSy...">
+                            <button type="button" class="btn btn-outline-secondary" 
+                                    onclick="togglePasswordVisibility('gemini_key')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Utilisée pour les modèles Gemini (Recommandé). 
+                            <a href="https://aistudio.google.com/" target="_blank">Obtenir une clé</a>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="huggingface_key" class="form-label">
+                            <strong>Clé API HuggingFace</strong>
+                            <span class="badge bg-success ms-2">Configurée</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                🤗
+                            </span>
+                            <input type="password" class="form-control" id="huggingface_key" 
+                                   value="{{ current_huggingface_key }}"
+                                   placeholder="hf_...">
+                            <button type="button" class="btn btn-outline-secondary" 
+                                    onclick="togglePasswordVisibility('huggingface_key')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Utilisée pour les modèles HuggingFace (Llama, Qwen, Aya). 
+                            <a href="https://huggingface.co/settings/tokens" target="_blank">Obtenir une clé</a>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="resetToDefaults()">
+                            <i class="fas fa-undo me-2"></i>Réinitialiser aux défauts
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Sauvegarder la configuration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Configuration du prompt personnalisé -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Paramètres par défaut
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="defaults-form">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="default_language" class="form-label">Langue par défaut</label>
+                            <select class="form-select" id="default_language">
+                                <option value="français" selected>Français</option>
+                                <option value="english">English</option>
+                                <option value="español">Español</option>
+                                <option value="deutsch">Deutsch</option>
+                                <option value="italiano">Italiano</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="default_length" class="form-label">
+                                Longueur par défaut: <span id="length-display">75</span> caractères
+                            </label>
+                            <input type="range" class="form-range" id="default_length" 
+                                   min="15" max="100" value="75">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="default_results" class="form-label">
+                                Résultats par défaut: <span id="results-display">3</span>
+                            </label>
+                            <input type="range" class="form-range" id="default_results" 
+                                   min="1" max="5" value="3">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="default_keyword" class="form-label">Mot-clé par défaut</label>
+                            <input type="text" class="form-control" id="default_keyword" 
+                                   placeholder="Ex: image pertinente">
+                            <div class="form-text">Sera intégré dans le prompt personnalisé</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="default_model" class="form-label">Modèle IA par défaut</label>
+                            <select class="form-select" id="default_model">
+                                <option value="⭐ Gemini Flash (Personnalisé)" {% if user_settings.default_ai_model == "⭐ Gemini Flash (Personnalisé)" %}selected{% endif %}>
+                                    ⭐ Gemini Flash (Personnalisé)
+                                </option>
+                                <option value="GPT-4o (Personnalisé)" {% if user_settings.default_ai_model == "GPT-4o (Personnalisé)" %}selected{% endif %}>
+                                    GPT-4o (Personnalisé)
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Sauvegarder les paramètres par défaut
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Info technique -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informations techniques
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Statut des services</h6>
+                        <ul class="list-unstyled">
+                            <li><span class="badge bg-success">✓</span> Gemini API: Fonctionnelle</li>
+                            <li><span class="badge bg-success">✓</span> HuggingFace API: Fonctionnelle</li>
+                            <li><span class="badge bg-success">✓</span> G4F (Gratuit): Disponible</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Nouveautés</h6>
+                        <ul class="list-unstyled">
+                            <li>✨ Prompt personnalisé SEO</li>
+                            <li>🎯 75 caractères par défaut</li>
+                            <li>📊 3 résultats par défaut</li>
+                            <li>🇫🇷 Français par défaut</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mettre à jour les affichages des sliders
+    const lengthSlider = document.getElementById('default_length');
+    const lengthDisplay = document.getElementById('length-display');
+    const resultsSlider = document.getElementById('default_results');
+    const resultsDisplay = document.getElementById('results-display');
+    
+    lengthSlider?.addEventListener('input', function() {
+        lengthDisplay.textContent = this.value;
+    });
+    
+    resultsSlider?.addEventListener('input', function() {
+        resultsDisplay.textContent = this.value;
+    });
+    
+    // Sauvegarder la configuration API
+    document.getElementById('api-config-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            gemini_key: document.getElementById('gemini_key').value,
+            huggingface_key: document.getElementById('huggingface_key').value
+        };
+        
+        fetch('/api/save-api-config/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': window.altifyUtils.getCsrfToken()
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.altifyUtils.showToast('Succès', 'Configuration sauvegardée!', 'success');
+            } else {
+                window.altifyUtils.showToast('Erreur', 'Erreur lors de la sauvegarde.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            window.altifyUtils.showToast('Erreur', 'Erreur lors de la sauvegarde.', 'error');
+        });
+    });
+    
+    // Sauvegarder les paramètres par défaut
+    document.getElementById('defaults-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            default_language: document.getElementById('default_language').value,
+            default_length: parseInt(document.getElementById('default_length').value),
+            default_results: parseInt(document.getElementById('default_results').value),
+            default_keyword: document.getElementById('default_keyword').value,
+            default_model: document.getElementById('default_model').value
+        };
+        
+        fetch('/api/save-defaults/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': window.altifyUtils.getCsrfToken()
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.altifyUtils.showToast('Succès', 'Paramètres sauvegardés!', 'success');
+            } else {
+                window.altifyUtils.showToast('Erreur', 'Erreur lors de la sauvegarde.', 'error');
+            }
+        });
+    });
+});
+
+function togglePasswordVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.nextElementSibling.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function resetToDefaults() {
+    if (confirm('Réinitialiser aux clés API par défaut ?')) {
+        // Remettre à vide (pas de clés en dur dans le code)
+        document.getElementById('gemini_key').value = '';
+        document.getElementById('huggingface_key').value = '';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+# Services AI pour Altify Web

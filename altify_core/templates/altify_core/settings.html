@@ -1,0 +1,247 @@
+{% extends 'altify_core/base.html' %}
+
+{% block title %}Paramètres - Altify App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4">
+            <i class="fas fa-cog me-2"></i>Paramètres
+        </h2>
+        
+        {% if not user.is_authenticated %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Connexion requise</strong><br>
+            Connectez-vous pour accéder aux paramètres personnalisés.
+            <a href="{% url 'altify_core:login' %}" class="btn btn-primary btn-sm ms-2">
+                Se connecter
+            </a>
+        </div>
+        {% else %}
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-cog me-2"></i>Paramètres par défaut
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="settings-form">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="default_activity" class="form-label">Activité par défaut</label>
+                            <input type="text" class="form-control" id="default_activity" 
+                                   value="{{ user_settings.default_activity }}"
+                                   placeholder="Ex: Electricien, Plombier...">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="default_address" class="form-label">Adresse par défaut</label>
+                            <input type="text" class="form-control" id="default_address" 
+                                   value="{{ user_settings.default_address }}"
+                                   placeholder="Ville, région...">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="default_keywords" class="form-label">Mots-clés par défaut</label>
+                        <input type="text" class="form-control" id="default_keywords" 
+                               value="{{ user_settings.default_keywords }}"
+                               placeholder="Mots-clés SEO...">
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="default_alt_length" class="form-label">
+                                Longueur par défaut: <span id="alt-length-display">{{ user_settings.default_alt_length }}</span>
+                            </label>
+                            <input type="range" class="form-range" id="default_alt_length" 
+                                   min="15" max="50" value="{{ user_settings.default_alt_length }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="default_result_count" class="form-label">
+                                Résultats par défaut: <span id="result-count-display">{{ user_settings.default_result_count }}</span>
+                            </label>
+                            <input type="range" class="form-range" id="default_result_count" 
+                                   min="1" max="3" value="{{ user_settings.default_result_count }}">
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" 
+                                       id="include_address_by_default" 
+                                       {% if user_settings.include_address_by_default %}checked{% endif %}>
+                                <label class="form-check-label" for="include_address_by_default">
+                                    Inclure l'adresse par défaut
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="default_ai_model" class="form-label">Modèle IA par défaut</label>
+                        <select class="form-select" id="default_ai_model">
+                            <option value="⭐ Gemini Flash (Personnalisé)" {% if user_settings.default_ai_model == "⭐ Gemini Flash (Personnalisé)" %}selected{% endif %}>
+                                ⭐ Gemini Flash (Personnalisé)
+                            </option>
+                            <option value="GPT-4o (Personnalisé)" {% if user_settings.default_ai_model == "GPT-4o (Personnalisé)" %}selected{% endif %}>
+                                GPT-4o (Personnalisé)
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="resetToDefaults()">
+                            <i class="fas fa-undo me-2"></i>Réinitialiser
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Sauvegarder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-palette me-2"></i>Apparence
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="dark_mode_setting" 
+                           {% if user_settings.dark_mode %}checked{% endif %}>
+                    <label class="form-check-label" for="dark_mode_setting">
+                        <i class="fas fa-moon me-2"></i>Mode sombre
+                    </label>
+                </div>
+                <p class="text-muted small mt-2">
+                    Activez le mode sombre pour réduire la fatigue oculaire lors d'une utilisation prolongée.
+                </p>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informations du compte
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Nom d'utilisateur:</strong> {{ user.username }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Membre depuis:</strong> {{ user.date_joined|date:"d/m/Y" }}</p>
+                        <p><strong>Dernière connexion:</strong> {{ user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mettre à jour les affichages des sliders
+    const altLengthSlider = document.getElementById('default_alt_length');
+    const altLengthDisplay = document.getElementById('alt-length-display');
+    const resultCountSlider = document.getElementById('default_result_count');
+    const resultCountDisplay = document.getElementById('result-count-display');
+    
+    if (altLengthSlider && altLengthDisplay) {
+        altLengthSlider.addEventListener('input', function() {
+            altLengthDisplay.textContent = this.value;
+        });
+    }
+    
+    if (resultCountSlider && resultCountDisplay) {
+        resultCountSlider.addEventListener('input', function() {
+            resultCountDisplay.textContent = this.value;
+        });
+    }
+    
+    // Gestion du mode sombre
+    const darkModeSwitch = document.getElementById('dark_mode_setting');
+    if (darkModeSwitch) {
+        darkModeSwitch.addEventListener('change', function() {
+            document.body.classList.toggle('dark-theme', this.checked);
+            localStorage.setItem('altify-theme', this.checked ? 'dark' : 'light');
+            
+            // Sauvegarder sur le serveur
+            fetch('/api/update-theme/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': window.altifyUtils.getCsrfToken()
+                },
+                body: JSON.stringify({ darkMode: this.checked })
+            });
+        });
+    }
+    
+    // Sauvegarder les paramètres
+    const settingsForm = document.getElementById('settings-form');
+    if (settingsForm) {
+        settingsForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                default_activity: document.getElementById('default_activity').value,
+                default_address: document.getElementById('default_address').value,
+                default_keywords: document.getElementById('default_keywords').value,
+                default_alt_length: parseInt(document.getElementById('default_alt_length').value),
+                default_result_count: parseInt(document.getElementById('default_result_count').value),
+                include_address_by_default: document.getElementById('include_address_by_default').checked,
+                default_ai_model: document.getElementById('default_ai_model').value
+            };
+            
+            fetch('/api/save-settings/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': window.altifyUtils.getCsrfToken()
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.altifyUtils.showToast('Succès', 'Paramètres sauvegardés!', 'success');
+                } else {
+                    window.altifyUtils.showToast('Erreur', 'Erreur lors de la sauvegarde.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                window.altifyUtils.showToast('Erreur', 'Erreur lors de la sauvegarde.', 'error');
+            });
+        });
+    }
+});
+
+function resetToDefaults() {
+    if (confirm('Êtes-vous sûr de vouloir réinitialiser tous les paramètres ?')) {
+        document.getElementById('default_activity').value = '';
+        document.getElementById('default_address').value = '';
+        document.getElementById('default_keywords').value = '';
+        document.getElementById('default_alt_length').value = 25;
+        document.getElementById('default_result_count').value = 2;
+        document.getElementById('include_address_by_default').checked = true;
+    document.getElementById('default_ai_model').value = '⭐ Gemini Flash (Personnalisé)';
+        
+        // Mettre à jour les affichages
+        document.getElementById('alt-length-display').textContent = '25';
+        document.getElementById('result-count-display').textContent = '2';
+    }
+}
+</script>
+{% endblock %}

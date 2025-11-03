@@ -1,0 +1,21 @@
+services:
+	web:
+		build: .
+		container_name: altify-web
+		env_file:
+			- .env
+		ports:
+			# Host 8001 -> Container 8000 (avoid conflict with existing 8000)
+			- "8001:8000"
+		volumes:
+			- altify_media:/app/media
+			- altify_static:/app/staticfiles
+			# Persist SQLite DB under /data inside the container
+			- altify_data:/data
+		restart: unless-stopped
+
+volumes:
+	altify_media:
+	altify_static:
+	altify_data:
+
